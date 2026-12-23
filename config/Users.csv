@@ -1,0 +1,8 @@
+OU,SamAccountName,FirstName,LastName,Title,Department,Group
+Staff,jsmith,Jo,Smith,IT Support Technician,IT,IT-Staff
+Staff,akay,Amara,Kay,Systems Administrator,IT,IT-Staff
+Staff,bwong,Ben,Wong,Finance Officer,Finance,Finance-Staff
+Staff,cpatel,Chloe,Patel,Accounts Assistant,Finance,Finance-Staff
+Staff,dnguyen,Dara,Nguyen,Sales Executive,Sales,Sales-Staff
+Staff,emartins,Eli,Martins,Sales Executive,Sales,Sales-Staff
+Management,fgreen,Finn,Green,Operations Manager,Management,Management-Staff

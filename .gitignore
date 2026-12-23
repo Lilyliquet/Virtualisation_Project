@@ -1,0 +1,21 @@
+# PowerShell / Pester
+*.log
+testResults.xml
+TestResults/
+
+# Never commit real credentials or exported secrets
+*.pfx
+*.pem
+*.key
+secrets.psd1
+**/*.secrets.*
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+# Local scratch output from running the scripts
+/results/*.csv
+!/results/README.md
