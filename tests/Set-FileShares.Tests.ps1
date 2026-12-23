@@ -51,4 +51,9 @@ Describe 'Set-FileShares' {
         $result.Count | Should -Be 1
         $result[0].Name | Should -Be 'Public'
     }
+
+    It 'throws, rather than reporting success, when the share cannot actually be created' {
+        Mock -ModuleName VirtualNetworkAutomation New-SmbShare { throw 'Access is denied.' }
+        { Set-FileShares -ConfigPath $script:configPath -Confirm:$false } | Should -Throw
+    }
 }

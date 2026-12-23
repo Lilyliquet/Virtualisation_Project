@@ -25,6 +25,8 @@ automated tool) performs on your behalf. See [Project stages](#project-stages).
 │                                   Set-SecurityBaseline, Test-Network
 ├── scripts/                        Standalone tooling: exposure scans, results analysis,
 │                                   VM snapshot reset (not part of the manual/scripted comparison)
+├── notebooks/                      Jupyter notebooks that run Stage 4-5 and analyse results
+│                                   interactively (wrap the same module/scripts, no new logic)
 ├── config/                         Data files the module/scripts read (users, shares, network
 │                                   plan, local VM paths)
 ├── tests/                          Pester tests (mocked — run without a real AD/GPO environment)
@@ -35,7 +37,8 @@ automated tool) performs on your behalf. See [Project stages](#project-stages).
 │   ├── evaluation/                 CIS control subset, design checklist, measurement log
 │   │                               templates — the instruments used to produce results/
 │   └── runbooks/                   Step-by-step guides for Stages 3-5 (manual build, scripted
-│                                   build, pfSense setup)
+│                                   build, pfSense setup), plus a plain-language Word version
+│                                   of the scripted-build guide (Automation-Guide.docx)
 ├── gpo/                            Group Policy backups and the baseline security template
 ├── pfsense/                        pfSense configuration export (added once FW01 is built)
 ├── results/                        Raw measurement logs from the manual/scripted comparison
@@ -102,6 +105,18 @@ on every push and pull request, on `windows-latest`. A merge is only safe once b
 `scripts/Reset-LabSnapshots.ps1` (with your own `config/Vmx.psd1`, copied from
 `config/Vmx.example.psd1`) reverts every VM to its clean snapshot between repetitions — this is
 test-harness tooling, identical for both build methods, not an automation of the build itself.
+
+### An easier way to run Stages 4-5
+
+[`notebooks/01_Run_And_Measure.ipynb`](notebooks/01_Run_And_Measure.ipynb) runs the scripted
+build, the exposure scan, and the timing/compliance logging in order, and
+[`notebooks/02_Analyze_Results.ipynb`](notebooks/02_Analyze_Results.ipynb) turns whatever is in
+`results/` into descriptive statistics and charts (saved to `results/charts/`). See
+[`notebooks/README.md`](notebooks/README.md) for setup. Neither notebook invents or estimates a
+number — a cell with no data just says so.
+[`docs/runbooks/Automation-Guide.docx`](docs/runbooks/Automation-Guide.docx) is a plain-language,
+step-by-step version of the scripted-build guide if you'd rather follow the commands directly in
+PowerShell without the notebook.
 
 ## Ethics and safety
 

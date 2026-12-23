@@ -36,14 +36,18 @@ function Set-FileShares {
 
         if (-not (Test-Path -Path $share.Path)) {
             if ($PSCmdlet.ShouldProcess($share.Path, 'Create folder')) {
-                New-Item -Path $share.Path -ItemType Directory -Force | Out-Null
+                # -ErrorAction Stop: PowerShell's default ErrorActionPreference is 'Continue', so
+                # a failure here (e.g. the drive does not exist) would otherwise be written to
+                # the error stream and the function would carry on, wrongly reporting the share
+                # as 'Created' even though nothing was actually created.
+                New-Item -Path $share.Path -ItemType Directory -Force -ErrorAction Stop | Out-Null
             }
         }
 
         $existingShare = Get-SmbShare -Name $share.Name -ErrorAction SilentlyContinue
         if (-not $existingShare) {
             if ($PSCmdlet.ShouldProcess($share.Name, 'Create SMB share')) {
-                New-SmbShare -Name $share.Name -Path $share.Path -Description $share.Description -FullAccess 'SYSTEM', 'Administrators' | Out-Null
+                New-SmbShare -Name $share.Name -Path $share.Path -Description $share.Description -FullAccess 'SYSTEM', 'Administrators' -ErrorAction Stop | Out-Null
             }
             $action = 'Created'
         }
@@ -53,7 +57,7 @@ function Set-FileShares {
         foreach ($principal in $share.ChangeAccess) { $desiredAccess += @{ Principal = $principal; Rights = 'Modify' } }
         foreach ($principal in $share.ReadAccess)   { $desiredAccess += @{ Principal = $principal; Rights = 'ReadAndExecute' } }
 
-        $acl = Get-Acl -Path $share.Path
+        $acl = Get-Acl -Path $share.Path -ErrorAction Stop
         $currentRules = @($acl.Access | ForEach-Object { "$($_.IdentityReference)|$($_.FileSystemRights)" })
         $desiredRules = @($desiredAccess | ForEach-Object { "$($_.Principal)|$($_.Rights)" })
 
@@ -71,7 +75,7 @@ function Set-FileShares {
                     )
                     $acl.AddAccessRule($rule)
                 }
-                Set-Acl -Path $share.Path -AclObject $acl
+                Set-Acl -Path $share.Path -AclObject $acl -ErrorAction Stop
             }
             if ($action -ne 'Created') { $action = 'PermissionsUpdated' }
         }
