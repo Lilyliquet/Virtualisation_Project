@@ -66,7 +66,7 @@ against a real domain; they are not exercised against a live domain in CI (see b
 Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser
 Install-Module PSScriptAnalyzer -Scope CurrentUser
 
-Invoke-ScriptAnalyzer -Path .\src,.\scripts -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
+'.\src', '.\scripts' | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Settings .\PSScriptAnalyzerSettings.psd1 }
 Invoke-Pester -Path .\tests
 ```
 
