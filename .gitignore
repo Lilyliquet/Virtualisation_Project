@@ -19,3 +19,6 @@ Thumbs.db
 # Local scratch output from running the scripts
 /results/*.csv
 !/results/README.md
+
+# Drafted thesis chapters kept local-only until ready to publish
+/docs/thesis/*.docx
