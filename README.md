@@ -6,14 +6,16 @@ automated and hardened with a PowerShell/Infrastructure-as-Code layer. The proje
 manual (Server Manager, GUI) build against a scripted build on deployment time, configuration
 errors, security compliance, exposure and recovery time.
 
-Full background, rationale and methodology are in [`docs/proposal/`](docs/proposal/) and
-[`docs/thesis/`](docs/thesis/).
+Full background and rationale are in [`docs/proposal/`](docs/proposal/); the report chapters are
+kept locally alongside this repository, not committed here.
 
 ## Status
 
-The automation module, its tests and CI are implemented and passing. The network itself
-(VMware VMs, AD DS, pfSense) is built on a local host per [`docs/design/`](docs/design/) and is
-not part of this repository's checked-in state — see [Project stages](#project-stages) below.
+The automation module, its tests, CI, and the full set of runbooks/scripts for Stages 3-5 are
+implemented and passing. The network itself (VMware VMs, AD DS, pfSense) is built by hand on a
+local host, following the runbooks below — that hands-on build and its timings are the measured
+phenomenon the methodology compares, so it is deliberately not something this repository (or any
+automated tool) performs on your behalf. See [Project stages](#project-stages).
 
 ## Repository layout
 
@@ -21,16 +23,20 @@ not part of this repository's checked-in state — see [Project stages](#project
 .
 ├── src/VirtualNetworkAutomation/   PowerShell module: New-BulkUsers, Set-FileShares,
 │                                   Set-SecurityBaseline, Test-Network
-├── config/                         Data files the module reads (users, shares, IP/network plan)
+├── scripts/                        Standalone tooling: exposure scans, results analysis,
+│                                   VM snapshot reset (not part of the manual/scripted comparison)
+├── config/                         Data files the module/scripts read (users, shares, network
+│                                   plan, local VM paths)
 ├── tests/                          Pester tests (mocked — run without a real AD/GPO environment)
 ├── docs/
 │   ├── proposal/                   Original project proposal
-│   ├── thesis/                     Report chapters (Introduction, Literature Review, Methodology)
 │   ├── design/                     Network topology, OU/group structure, security policy,
 │   │                               firewall comparison
-│   └── evaluation/                 CIS control subset, design checklist, measurement log
-│                                   templates — the instruments used to produce results/
-├── gpo/                            Group Policy backups (added once the baseline is built)
+│   ├── evaluation/                 CIS control subset, design checklist, measurement log
+│   │                               templates — the instruments used to produce results/
+│   └── runbooks/                   Step-by-step guides for Stages 3-5 (manual build, scripted
+│                                   build, pfSense setup)
+├── gpo/                            Group Policy backups and the baseline security template
 ├── pfsense/                        pfSense configuration export (added once FW01 is built)
 ├── results/                        Raw measurement logs from the manual/scripted comparison
 └── .github/workflows/ci.yml        PSScriptAnalyzer + Pester on every push/PR
@@ -60,7 +66,7 @@ against a real domain; they are not exercised against a live domain in CI (see b
 Install-Module Pester -MinimumVersion 5.5.0 -Scope CurrentUser
 Install-Module PSScriptAnalyzer -Scope CurrentUser
 
-Invoke-ScriptAnalyzer -Path .\src -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
+Invoke-ScriptAnalyzer -Path .\src,.\scripts -Recurse -Settings .\PSScriptAnalyzerSettings.psd1
 Invoke-Pester -Path .\tests
 ```
 
@@ -76,16 +82,26 @@ on every push and pull request, on `windows-latest`. A merge is only safe once b
 
 ## Project stages
 
-1. **Research** — literature review, requirements and evaluation measures (`docs/thesis/`).
+1. **Research** — literature review, requirements and evaluation measures (kept in the thesis
+   chapters, local-only for now).
 2. **Design** — topology, IP plan, OU structure, security policy, firewall comparison
    (`docs/design/`).
-3. **Base build** — manual build in VMware Workstation Pro, timed and logged against
-   [`docs/evaluation/design-checklist.md`](docs/evaluation/design-checklist.md).
-4. **Automation and hardening** — this module, run from a clean snapshot; GPO baseline imported
-   from `gpo/`; firewall rules exported to `pfsense/`.
-5. **Testing and evaluation** — both builds measured against the same checklist and scans;
-   results in `results/`, analysed per
+3. **Base build** — manual build in VMware Workstation Pro, by hand, following
+   [`docs/runbooks/manual-build-runbook.md`](docs/runbooks/manual-build-runbook.md) and
+   [`docs/runbooks/pfsense-setup-guide.md`](docs/runbooks/pfsense-setup-guide.md); timed and
+   logged against [`docs/evaluation/design-checklist.md`](docs/evaluation/design-checklist.md).
+4. **Automation and hardening** — this module, run from the same clean snapshot, following
+   [`docs/runbooks/scripted-build-guide.md`](docs/runbooks/scripted-build-guide.md); GPO baseline
+   (`gpo/CIS-Level1-Baseline.inf`) imported and applied with `Set-SecurityBaseline.ps1`; firewall
+   rules exported to `pfsense/`.
+5. **Testing and evaluation** — both builds measured against the same checklist, `Test-Network`
+   and `scripts/Invoke-ExposureScan.ps1`; results in `results/`, analysed with
+   [`scripts/Analyze-Results.ps1`](scripts/Analyze-Results.ps1) per
    [`docs/evaluation/measurement-log-templates.md`](docs/evaluation/measurement-log-templates.md).
+
+`scripts/Reset-LabSnapshots.ps1` (with your own `config/Vmx.psd1`, copied from
+`config/Vmx.example.psd1`) reverts every VM to its clean snapshot between repetitions — this is
+test-harness tooling, identical for both build methods, not an automation of the build itself.
 
 ## Ethics and safety
 

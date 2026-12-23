@@ -22,7 +22,7 @@ jobs:
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          $findings = Invoke-ScriptAnalyzer -Path ./src -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $findings = Invoke-ScriptAnalyzer -Path ./src,./scripts -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
           $findings | Format-Table -AutoSize
           $errors = $findings | Where-Object Severity -eq 'Error'
           if ($errors) {

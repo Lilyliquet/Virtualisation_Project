@@ -22,3 +22,6 @@ Thumbs.db
 
 # Drafted thesis chapters kept local-only until ready to publish
 /docs/thesis/*.docx
+
+# Machine-specific local VM paths (copy config/Vmx.example.psd1 to Vmx.psd1)
+/config/Vmx.psd1
